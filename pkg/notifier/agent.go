@@ -309,6 +309,11 @@ func (a *Agent) run() {
 
 		a.running = false
 	}()
+	defer func() {
+		if r := recover(); r != nil {
+			a.qtum.GetErrorLogger().Log("msg", "Recovered from a panic in the newHeads subscription loop", "panic", r)
+		}
+	}()
 
 	lastBlock := int64(0)
 

@@ -780,6 +780,9 @@ func (r *EthSubscriptionRequest) UnmarshalJSON(data []byte) error {
 	if err := json.Unmarshal(data, &params); err != nil {
 		return errors.Wrap(err, "couldn't unmarhsal data")
 	}
+	if len(params) == 0 {
+		return errors.New("missing subscription type")
+	}
 
 	method, ok := params[0].(string)
 	if !ok {

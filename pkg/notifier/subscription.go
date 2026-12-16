@@ -35,6 +35,11 @@ func (s *subscriptionInformation) run() {
 		return
 	}
 
+	// eth_subscribe("logs") without a filter object subscribes to all logs
+	if s.params.Params == nil {
+		s.params.Params = &eth.EthLogSubscriptionParameter{}
+	}
+
 	s.mutex.Lock()
 	if s.running {
 		s.mutex.Unlock()
@@ -48,6 +53,11 @@ func (s *subscriptionInformation) run() {
 		defer s.mutex.Unlock()
 
 		s.running = false
+	}()
+	defer func() {
+		if r := recover(); r != nil {
+			s.qtum.GetErrorLogger().Log("msg", "Recovered from a panic in the logs subscription loop", "subscriptionId", s.id, "panic", r)
+		}
 	}()
 
 	var nextBlock interface{}
