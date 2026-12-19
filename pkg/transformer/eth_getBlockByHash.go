@@ -32,10 +32,10 @@ func (p *ProxyETHGetBlockByHash) Request(rawreq *eth.JSONRPCRequest, c echo.Cont
 		return nil, eth.NewInvalidParamsError(err.Error())
 	}
 
-	blockHash := c.Get("blockHash")
-	bh, ok := blockHash.(*blockhash.BlockHash)
-	if !ok {
-		// ok, do nothing
+	// The newHeads subscription loop calls this without an HTTP request, so c can be nil
+	var bh *blockhash.BlockHash
+	if c != nil {
+		bh, _ = c.Get("blockHash").(*blockhash.BlockHash)
 	}
 
 	req.BlockHash = utils.RemoveHexPrefix(req.BlockHash)
